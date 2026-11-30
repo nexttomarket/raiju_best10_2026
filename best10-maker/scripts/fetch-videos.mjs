@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 
 const HANDLE = '@user-raiju';   // 対象チャンネル
 const YEAR = 2026;              // 対象の年（日本時間）
-const MIN_SECONDS = 0;          // これより短い動画を除く（ショートを外したいなら 61 や 181 に）
+const MIN_SECONDS = 181;          // これより短い動画を除く（ショートを外したいなら 61 や 181 に）
 
 const KEY = process.env.YT_API_KEY;
 if (!KEY) { console.error('YT_API_KEY が設定されていません'); process.exit(1); }
