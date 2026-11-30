@@ -99,7 +99,6 @@
             <button type="button" id="btn-share" class="btn ghost" hidden>ほかでシェア</button>
             <button type="button" id="btn-copy" class="btn ghost">リンクをコピー</button>
           </div>
-          <p id="x-hint" class="hint" hidden>画像を保存しました。開いたXの投稿画面に、保存した画像を貼りつけてください。</p>
         </div>
       </div>
     </div>
@@ -116,6 +115,21 @@
     <button type="button" id="btn-next" class="btn primary">順位をきめる</button>
   </div>
 </div>
+
+<dialog id="x-dialog" class="sheet" aria-labelledby="x-title">
+  <h2 id="x-title" class="sheet-title">Xでシェアする</h2>
+  <ol class="sheet-steps">
+    <li><span class="sheet-n">1</span><span id="x-step1">画像をコピーしました</span></li>
+    <li><span class="sheet-n">2</span><span id="x-step2"></span></li>
+  </ol>
+  <div class="sheet-label">投稿文（自動で入ります）</div>
+  <pre id="x-text" class="sheet-text"></pre>
+  <a id="x-open" class="btn dark" href="#" target="_blank" rel="noopener">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFD233" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>
+    Xの投稿画面をひらく
+  </a>
+  <button type="button" id="x-close" class="btn ghost">とじる</button>
+</dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

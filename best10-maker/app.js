@@ -3,7 +3,9 @@
   'use strict';
   const MAX = 10;
   const STORE = 'best10:v1';
-  const HASHTAG = 'マイベスト10';
+  const HASHTAG = '雷獣ベスト10';
+  const SHARE_TITLE = 'わたしの雷獣ベスト10 2026';
+  const FILE_NAME = 'raiju-best10-2026.png';
   const $ = (id) => document.getElementById(id);
   const TONES = ['#F6C9A8', '#CFE3C1', '#BFD6EA', '#E9C7DE', '#F3DFA2', '#D9D0F0'];
 
@@ -247,8 +249,10 @@
   }
 
   let drawToken = 0;
+  let blobCache = null;
   async function draw() {
     const token = ++drawToken;
+    blobCache = null;
     const cv = $('canvas'), ctx = cv.getContext('2d');
     const t = THEMES[state.theme] || THEMES.yellow;
     const items = state.sel.map((id, i) => ({ v: byId.get(id), rank: i + 1, tone: TONES[i % TONES.length] }));
@@ -335,6 +339,8 @@
     ctx.font = '700 24px ' + ROUND; ctx.textAlign = 'right';
     ctx.fillText('マイベスト10メーカー', W - P, H - P);
     ctx.textAlign = 'left';
+    // シェア用の画像を先に作っておく（押した瞬間に共有メニューを出すため）
+    await new Promise((res) => cv.toBlob((b) => { if (token === drawToken) blobCache = b; res(); }, 'image/png'));
   }
   function fontReady(sample) {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
@@ -354,41 +360,64 @@
     [...$('themes').children].forEach((b) => { const on = b.dataset.theme === state.theme; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
   }
 
-  const toBlob = () => new Promise((res) => $('canvas').toBlob(res, 'image/png'));
+  async function getBlob() {
+    if (blobCache) return blobCache;
+    await draw();
+    return blobCache;
+  }
   function download(blob) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'my-best10-2026.png';
+    a.download = FILE_NAME;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
   const siteUrl = () => location.origin + location.pathname;
-  function shareText() {
-    const cut = (s, n) => ([...s].length > n ? [...s].slice(0, n).join('') + '…' : s);
-    const top = state.sel.slice(0, 3).map((id, i) => (i + 1) + '位 ' + cut(byId.get(id).title, 16));
-    const ch = (data.channel || {}).title;
-    return [state.heading || 'わたしの2026ベスト10', ch ? '（' + cut(ch, 14) + '）' : '', ...top, '#' + HASHTAG].filter(Boolean).join('\n');
-  }
+  const shareText = () => SHARE_TITLE + '\n#' + HASHTAG;
+  const intentUrl = () => 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText()) + '&url=' + encodeURIComponent(siteUrl());
   async function onSave() {
-    await draw();
-    const blob = await toBlob();
+    const blob = await getBlob();
     if (blob) { download(blob); toast('画像を保存しました'); }
   }
+  // スマホ: 画像と投稿文をそのまま共有メニューへ
+  function shareFiles(blob) {
+    if (!blob || !navigator.share || !navigator.canShare) return false;
+    const file = new File([blob], FILE_NAME, { type: 'image/png' });
+    if (!navigator.canShare({ files: [file] })) return false;
+    const text = shareText() + '\n' + siteUrl();
+    if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {}); // 文が消えたとき用の控え
+    navigator.share({ files: [file], text }).catch(() => {});
+    return true;
+  }
   async function shareNative() {
-    await draw();
-    const blob = await toBlob();
-    const file = new File([blob], 'my-best10-2026.png', { type: 'image/png' });
-    const payload = { text: shareText() + '\n' + siteUrl() };
-    if (navigator.canShare && navigator.canShare({ files: [file] })) payload.files = [file];
-    try { await navigator.share(payload); } catch { /* キャンセルは無視 */ }
+    if (!shareFiles(blobCache)) {
+      const blob = await getBlob();
+      if (!shareFiles(blob)) try { await navigator.share({ text: shareText() + '\n' + siteUrl() }); } catch { /* キャンセル */ }
+    }
+  }
+  // PC: 画像をコピー → 投稿画面を開くボタンを出す
+  async function openXDialog() {
+    const blob = await getBlob();
+    let copied = false;
+    if (blob && navigator.clipboard && window.ClipboardItem) {
+      try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); copied = true; } catch { /* 下で保存に切りかえ */ }
+    }
+    if (!copied && blob) download(blob);
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+    $('x-step1').textContent = copied ? '画像をコピーしました' : '画像を保存しました';
+    $('x-step2').innerHTML = copied
+      ? '投稿画面がひらいたら <kbd>' + (mac ? '⌘' : 'Ctrl') + '</kbd> + <kbd>V</kbd> で画像を貼りつけ'
+      : '投稿画面がひらいたら、保存した画像を添付';
+    $('x-text').textContent = shareText() + '\n' + siteUrl();
+    $('x-open').href = intentUrl();
+    const d = $('x-dialog');
+    if (d.showModal) d.showModal(); else window.open(intentUrl(), '_blank', 'noopener');
   }
   function onX() {
     const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
-    if (coarse && navigator.share && navigator.canShare) return shareNative(); // スマホ: 画像つきで共有メニューへ
-    // PC: 先に投稿画面を開き（ポップアップブロック対策）、画像を保存する
-    const url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText()) + '&url=' + encodeURIComponent(siteUrl());
-    window.open(url, '_blank', 'noopener');
-    onSave().then(() => { $('x-hint').hidden = false; });
+    if (coarse && shareFiles(blobCache)) return;
+    if (coarse && navigator.share && !blobCache) return void shareNative();
+    openXDialog();
   }
   async function onCopy() {
     try { await navigator.clipboard.writeText(siteUrl()); toast('リンクをコピーしました'); }
@@ -418,7 +447,7 @@
     save();
     ['pick', 'rank', 'image'].forEach((s) => { $('view-' + s).hidden = s !== step; });
     if (step === 'rank') renderRank();
-    if (step === 'image') { paintControls(); $('x-hint').hidden = true; scheduleDraw(); }
+    if (step === 'image') { paintControls(); scheduleDraw(); }
     paintNav();
     window.scrollTo(0, 0);
   }
@@ -445,6 +474,9 @@
     $('btn-save').addEventListener('click', onSave);
     $('btn-x').addEventListener('click', onX);
     $('btn-copy').addEventListener('click', onCopy);
+    $('x-open').addEventListener('click', () => $('x-dialog').close());
+    $('x-close').addEventListener('click', () => $('x-dialog').close());
+    $('x-dialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
     if (navigator.share) { $('btn-share').hidden = false; $('btn-share').addEventListener('click', shareNative); }
   }
 

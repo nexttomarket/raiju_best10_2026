@@ -97,7 +97,6 @@ main{max-width:1120px;margin:0 auto;padding:20px}
 .actions{display:flex;flex-direction:column;gap:10px;margin-top:4px}
 .sub-actions{display:flex;gap:10px}
 .sub-actions .btn{flex:1}
-.hint{margin:0;font-size:13px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:54px;padding:0 22px;border-radius:999px;border:0;
   font-weight:700;font-size:15px;white-space:nowrap}
@@ -136,3 +135,15 @@ main{max-width:1120px;margin:0 auto;padding:20px}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.sheet{border:0;border-radius:28px;padding:24px;width:min(400px,calc(100vw - 32px));background:var(--bg);color:var(--ink);
+  box-shadow:0 20px 60px rgba(43,36,20,.3)}
+.sheet[open]{display:flex;flex-direction:column;gap:14px}
+.sheet::backdrop{background:rgba(43,36,20,.45)}
+.sheet-title{margin:0;font-family:var(--round);font-weight:900;font-size:22px}
+.sheet-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.sheet-steps li{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:12px;font-size:14px;font-weight:700}
+.sheet-n{width:26px;height:26px;flex:0 0 auto;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-size:13px}
+.sheet kbd{font-family:inherit;font-size:12px;background:var(--bg);border:1.5px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 6px}
+.sheet-label{font-size:12px;font-weight:700;color:var(--sub);margin-bottom:-8px}
+.sheet-text{margin:0;font-family:inherit;font-size:13px;white-space:pre-wrap;word-break:break-all;background:#fff;border:1.5px dashed var(--line);border-radius:14px;padding:10px 12px}
+.sheet .btn{width:100%;text-decoration:none}
