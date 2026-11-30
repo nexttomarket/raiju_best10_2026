@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>マイベスト10メーカー</title>
+<meta name="description" content="2026年にアップされた動画から好きな10本を選んで、自分だけのランキング画像をつくれます。">
+<meta property="og:title" content="マイベスト10メーカー">
+<meta property="og:description" content="2026年の動画から、自分だけのベスト10画像をつくろう。">
+<meta name="theme-color" content="#FFD233">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">10</span>
+    <span class="brand-name">マイベスト10メーカー</span>
+  </div>
+  <nav class="steps" aria-label="ステップ">
+    <button type="button" class="step" data-step="pick"><span class="step-n">1</span>えらぶ</button>
+    <button type="button" class="step" data-step="rank"><span class="step-n">2</span>ならべる</button>
+    <button type="button" class="step" data-step="image"><span class="step-n">3</span>画像に</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 1. えらぶ -->
+  <section id="view-pick" class="view">
+    <div class="channel">
+      <img id="ch-icon" class="ch-icon" alt="" width="40" height="40">
+      <div>
+        <div id="ch-name" class="ch-name">よみこみ中…</div>
+        <div id="ch-meta" class="ch-meta"></div>
+      </div>
+    </div>
+    <h1 class="title">好きな動画を10本えらぼう</h1>
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <label for="q" class="sr">タイトルでさがす</label>
+      <input id="q" type="search" placeholder="タイトルでさがす" autocomplete="off">
+    </div>
+    <div id="months" class="chips" role="group" aria-label="月でしぼる"></div>
+    <div id="grid" class="grid"></div>
+    <p id="empty" class="empty" hidden>あてはまる動画がありません。</p>
+  </section>
+
+  <!-- 2. ならべる -->
+  <section id="view-rank" class="view" hidden>
+    <h1 class="title">順位をきめよう</h1>
+    <p class="lead">矢印ボタンで入れかえできます。</p>
+    <ol id="ranklist" class="ranklist"></ol>
+  </section>
+
+  <!-- 3. 画像に -->
+  <section id="view-image" class="view" hidden>
+    <h1 class="title">画像をつくる</h1>
+    <div class="image-layout">
+      <div class="preview">
+        <canvas id="canvas" width="1080" height="1350" aria-label="できあがる画像のプレビュー" role="img"></canvas>
+      </div>
+      <div class="controls">
+        <div class="field">
+          <label for="heading">タイトル</label>
+          <input id="heading" type="text" maxlength="20">
+        </div>
+        <div class="field">
+          <label for="author">ニックネーム（画像の下に入ります）</label>
+          <input id="author" type="text" maxlength="16" placeholder="なくてもOK">
+        </div>
+        <div class="field">
+          <span class="label">レイアウト</span>
+          <div class="seg" id="layouts">
+            <button type="button" data-layout="rank">ランキング</button>
+            <button type="button" data-layout="grid">サムネ並べ</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label">カラー</span>
+          <div class="swatches" id="themes">
+            <button type="button" data-theme="yellow"><span class="sw" style="background:#FFD233"></span>イエロー</button>
+            <button type="button" data-theme="cream"><span class="sw" style="background:#FFF3D6"></span>クリーム</button>
+            <button type="button" data-theme="ink"><span class="sw" style="background:#2B2414"></span>ブラック</button>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" id="btn-save" class="btn primary">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            画像を保存する
+          </button>
+          <button type="button" id="btn-x" class="btn dark">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFD233" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>
+            Xでシェアする
+          </button>
+          <div class="sub-actions">
+            <button type="button" id="btn-share" class="btn ghost" hidden>ほかでシェア</button>
+            <button type="button" id="btn-copy" class="btn ghost">リンクをコピー</button>
+          </div>
+          <p id="x-hint" class="hint" hidden>画像を保存しました。開いたXの投稿画面に、保存した画像を貼りつけてください。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="bar" class="bar">
+  <div class="bar-in">
+    <div class="count">
+      <div><span id="count-n" class="count-n">0</span><span class="count-t"> / 10 本えらんだ</span></div>
+      <div id="dots" class="dots" aria-hidden="true"></div>
+    </div>
+    <button type="button" id="btn-back" class="btn ghost" hidden>もどる</button>
+    <button type="button" id="btn-next" class="btn primary">順位をきめる</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<footer class="legal">
+  <p>ファンがつくった非公式ツールです。YouTubeおよびチャンネル運営者とは関係ありません。サムネイル・動画タイトルの権利は各権利者に帰属します。</p>
+  <p id="updated"></p>
+</footer>
+</body>
+</html>
