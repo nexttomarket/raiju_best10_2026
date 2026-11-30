@@ -3,8 +3,8 @@
   'use strict';
   const MAX = 10;
   const STORE = 'best10:v1';
-  const HASHTAG = '雷獣ベスト10';
-  const SHARE_TITLE = 'わたしの雷獣ベスト10 2026';
+  const HASHTAG = 'わたしの好きな雷獣の動画2026';
+  const SHARE_TITLE = '今年投稿された動画の中から「わたしの好きな雷獣の動画2026」を10本選びました！';
   const FILE_NAME = 'raiju-best10-2026.png';
   const $ = (id) => document.getElementById(id);
   const TONES = ['#F6C9A8', '#CFE3C1', '#BFD6EA', '#E9C7DE', '#F3DFA2', '#D9D0F0'];
