@@ -13,7 +13,7 @@
   const byId = new Map();
   const cards = new Map();
   const state = Object.assign(
-    { sel: [], theme: 'yellow', layout: 'rank', heading: 'わたしの2026ベスト10', author: '', step: 'pick' },
+    { sel: [], theme: 'yellow', layout: 'rank', heading: 'わたしの好きな雷獣の動画2026', author: '', step: 'pick' },
     load()
   );
   let month = 'all';
