@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const MAX = 10;
-  const STORE = 'best10:v1';
+  const STORE = 'best10:v2';
   const HASHTAG = 'わたしの好きな雷獣の動画2026';
   const SHARE_TITLE = '今年投稿された動画の中から「わたしの好きな雷獣の動画2026」を10本選びました！';
   const FILE_NAME = 'raiju-best10-2026.png';
